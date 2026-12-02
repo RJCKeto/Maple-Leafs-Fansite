@@ -14,7 +14,6 @@
       --muted: #64748b;
       --white: #fff;
     }
-
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -141,7 +140,6 @@
     function renderRoster(query = "") {
       const term = query.trim().toLocaleLowerCase();
       let visiblePlayers = 0;
-      roster.innerHTML = groups.map(([group]) => "").join("");
       roster.innerHTML = groups.map(group => {
         const players = group.players.filter(([name, position]) =>
           `${name} ${position}`.toLocaleLowerCase().includes(term)
