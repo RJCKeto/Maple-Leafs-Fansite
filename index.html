@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#003e7e">
-  <title>Blue & White | Maple Leafs Fan Site</title>
+  <title>Blue &amp; White | Maple Leafs Fan Site</title>
   <style>
     :root {
       --leafs-blue: #003e7e;
@@ -125,7 +125,7 @@
 
     .roster-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 12px;
     }
 
@@ -133,8 +133,8 @@
       display: flex;
       align-items: center;
       gap: 14px;
-      min-height: 76px;
-      padding: 14px 16px;
+      min-height: 96px;
+      padding: 12px 14px;
       border: 1px solid #d8e4ef;
       border-left: 5px solid var(--leafs-blue);
       border-radius: 10px;
@@ -142,16 +142,21 @@
       box-shadow: 0 3px 12px #163a5b09;
     }
 
-    .position-badge {
-      display: grid;
-      width: 40px;
-      height: 40px;
-      flex: 0 0 40px;
-      place-items: center;
+    .player-headshot,
+    .headshot-placeholder {
+      width: 68px;
+      height: 68px;
+      flex: 0 0 68px;
       border-radius: 50%;
+      object-fit: cover;
       background: var(--ice);
+    }
+
+    .headshot-placeholder {
+      display: grid;
+      place-items: center;
       color: var(--leafs-blue);
-      font-size: .78rem;
+      font-size: 1.1rem;
       font-weight: 900;
     }
 
@@ -165,6 +170,12 @@
       background: var(--white);
       color: var(--muted);
       text-align: center;
+    }
+
+    .roster-status {
+      margin: -18px 0 26px;
+      color: var(--muted);
+      font-size: .85rem;
     }
 
     footer {
@@ -198,12 +209,13 @@
   <main>
     <div class="toolbar">
       <div>
-        <div class="season">Toronto Maple Leafs · 2026–27</div>
-        <small>Roster listing · check the official team page for updates</small>
+        <div class="season">Toronto Maple Leafs · Current squad</div>
+        <small>Roster and headshots load from the NHL public site</small>
       </div>
       <input class="search" id="player-search" type="search"
         placeholder="Search the squad…" aria-label="Search players">
     </div>
+    <p class="roster-status" id="roster-status" aria-live="polite">Loading the current roster…</p>
 
     <div id="roster"></div>
     <p class="empty" id="empty-message">No players match that search.</p>
@@ -212,12 +224,14 @@
   <footer>
     <p><strong>Go Leafs Go!</strong></p>
     <p>This is an independent fan-made page and is not affiliated with or
-      endorsed by the Toronto Maple Leafs, NHL, or NHLPA. Roster information
-      can change; see the official NHL roster for the latest listing.</p>
+      endorsed by the Toronto Maple Leafs, NHL, or NHLPA. Player photos and
+      roster data are provided by NHL.com and remain the property of their
+      respective rights holders.</p>
   </footer>
 
   <script>
-    const groups = [
+    // Fallback names are shown if NHL's public roster endpoint is unavailable.
+    const fallbackGroups = [
       {
         title: "Forwards",
         players: [
@@ -254,14 +268,20 @@
     const roster = document.getElementById("roster");
     const search = document.getElementById("player-search");
     const emptyMessage = document.getElementById("empty-message");
+    const status = document.getElementById("roster-status");
+    let groups = fallbackGroups;
+
+    function initials(name) {
+      return name.split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+    }
 
     function renderRoster(query = "") {
       const term = query.trim().toLocaleLowerCase();
       let visiblePlayers = 0;
 
       roster.innerHTML = groups.map(group => {
-        const players = group.players.filter(([name, position]) =>
-          `${name} ${position}`.toLocaleLowerCase().includes(term)
+        const players = group.players.filter(player =>
+          `${player.name} ${player.position}`.toLocaleLowerCase().includes(term)
         );
         visiblePlayers += players.length;
 
@@ -272,12 +292,14 @@
               <span class="count">${players.length} players</span>
             </div>
             <div class="roster-grid">
-              ${players.map(([name, position]) => `
+              ${players.map(player => `
                 <article class="player">
-                  <span class="position-badge" aria-hidden="true">${position}</span>
+                  ${player.headshot
+                    ? `<img class="player-headshot" src="${player.headshot}" alt="${player.name} headshot" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'), { className: 'headshot-placeholder', textContent: '${initials(player.name)}', role: 'img', ariaLabel: '${player.name} headshot unavailable' }))">`
+                    : `<span class="headshot-placeholder" role="img" aria-label="${player.name} headshot unavailable">${initials(player.name)}</span>`}
                   <div>
-                    <div class="player-name">${name}</div>
-                    <div class="position">${position}</div>
+                    <div class="player-name">${player.name}</div>
+                    <div class="position">${player.position}</div>
                   </div>
                 </article>
               `).join("")}
@@ -289,8 +311,45 @@
       emptyMessage.style.display = visiblePlayers ? "none" : "block";
     }
 
+    function apiText(value) {
+      if (typeof value === "string") return value;
+      return value?.default || "";
+    }
+
+    async function loadCurrentRoster() {
+      try {
+        const response = await fetch("https://api-web.nhle.com/v1/roster/TOR/current");
+        if (!response.ok) throw new Error(`NHL roster request failed (${response.status})`);
+        const data = await response.json();
+        const sections = [
+          ["Forwards", data.forwards || []],
+          ["Defensemen", data.defensemen || []],
+          ["Goaltenders", data.goalies || []]
+        ];
+
+        const currentGroups = sections.map(([title, players]) => ({
+          title,
+          players: players.map(player => ({
+            name: `${apiText(player.firstName)} ${apiText(player.lastName)}`.trim(),
+            position: player.positionCode || "",
+            headshot: player.headshot || ""
+          })).filter(player => player.name)
+        })).filter(group => group.players.length);
+
+        if (!currentGroups.length) throw new Error("NHL roster data was empty");
+        groups = currentGroups;
+        status.textContent = "Current roster and headshots provided by NHL.com.";
+        renderRoster(search.value);
+      } catch (error) {
+        status.textContent = "Could not load NHL roster right now; showing the saved roster list instead.";
+        renderRoster(search.value);
+        console.warn("Unable to load NHL roster", error);
+      }
+    }
+
     search.addEventListener("input", event => renderRoster(event.target.value));
     renderRoster();
+    loadCurrentRoster();
   </script>
 </body>
 </html>
