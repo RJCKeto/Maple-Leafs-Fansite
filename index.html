@@ -51,10 +51,10 @@
       border: 1px solid #d8e4ef; border-left: 5px solid var(--leafs-blue); border-radius: 10px;
       background: var(--white); box-shadow: 0 3px 12px #163a5b09;
     }
-    .headshot-placeholder {
-      display: grid; width: 68px; height: 68px; flex: 0 0 68px; place-items: center;
-      border-radius: 50%; background: var(--ice); color: var(--leafs-blue); font-size: 1.1rem; font-weight: 900;
-    }
+    .headshot-frame { position: relative; width: 68px; height: 68px; flex: 0 0 68px; overflow: hidden; border-radius: 50%; background: var(--ice); }
+    .player-headshot, .headshot-placeholder { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
+    .player-headshot { object-fit: cover; }
+    .headshot-placeholder { display: grid; place-items: center; color: var(--leafs-blue); font-size: 1.1rem; font-weight: 900; }
     .player-name { font-weight: 750; }
     .position { color: var(--muted); font-size: .88rem; }
     .empty { display: none; padding: 24px; border-radius: 10px; background: var(--white); color: var(--muted); text-align: center; }
@@ -81,54 +81,60 @@
     <div class="toolbar">
       <div>
         <div class="season">Toronto Maple Leafs · Squad</div>
-        <small>Roster snapshot stored with the page; no live API request needed</small>
+        <small>Roster snapshot with NHL-hosted player headshots</small>
       </div>
       <input class="search" id="player-search" type="search" placeholder="Search the squad…" aria-label="Search players">
     </div>
-    <p class="roster-status">This saved roster list is a snapshot and may need updating as the team changes.</p>
+    <p class="roster-status">Roster is a saved snapshot. Headshots load as images directly from NHL assets; initials appear if a photo is unavailable.</p>
     <div id="roster"></div>
     <p class="empty" id="empty-message">No players match that search.</p>
   </main>
   <footer>
     <p><strong>Go Leafs Go!</strong></p>
-    <p>This is an independent fan-made page and is not affiliated with or endorsed by the Toronto Maple Leafs, NHL, or NHLPA. Roster information can change; consult the official NHL roster for current details.</p>
+    <p>This is an independent fan-made page and is not affiliated with or endorsed by the Toronto Maple Leafs, NHL, or NHLPA. Player photos remain the property of their respective rights holders.</p>
   </footer>
   <script>
-    // Stored locally so the page works without a cross-origin API call.
-    const groups = [
-      {
-        title: "Forwards",
-        players: [
-          ["Teddy Blueger", "C"], ["Brendan Brisson", "C"],
-          ["Easton Cowan", "RW"], ["Brandon Duhaime", "LW"],
-          ["Bo Groulx", "C"], ["Dakota Joshua", "C"],
-          ["Zack MacEwen", "RW"], ["Kirill Marchenko", "RW"],
-          ["Auston Matthews", "C"], ["Gavin McKenna", "LW"],
-          ["William Nylander", "RW"], ["Nick Paul", "LW"],
-          ["Aatu Räty", "C"], ["Jack Roslovic", "C"],
-          ["Colton Sissons", "C"], ["John Tavares", "C"],
-          ["Ryan Tverberg", "C"], ["Miles Wood", "LW"]
-        ]
-      },
-      {
-        title: "Defensemen",
-        players: [
-          ["Nick Blankenburg", "D"], ["Oliver Ekman-Larsson", "D"],
-          ["Jake McCabe", "D"], ["Cole McWard", "D"],
-          ["Dakota Mermis", "D"], ["Darren Raddysh", "D"],
-          ["Morgan Rielly", "D"], ["Marshall Rifai", "D"],
-          ["Troy Stecher", "D"], ["Chris Tanev", "D"]
-        ]
-      },
-      {
-        title: "Goaltenders",
-        players: [
-          ["Artur Akhtyamov", "G"], ["Sergei Bobrovsky", "G"],
-          ["Anthony Stolarz", "G"]
-        ]
-      }
+    // NHL player IDs map to NHL-hosted mugshot images. No API fetch is required,
+    // so the images are not affected by the NHL API's browser CORS policy.
+    const players = [
+      { name: "Teddy Blueger", position: "C", id: 8476921 },
+      { name: "Brendan Brisson", position: "C", id: 8483525 },
+      { name: "Easton Cowan", position: "RW", id: 8484225 },
+      { name: "Brandon Duhaime", position: "LW", id: 8480817 },
+      { name: "Bo Groulx", position: "C", id: 8480843 },
+      { name: "Dakota Joshua", position: "C", id: 8479976 },
+      { name: "Zack MacEwen", position: "RW", id: 8478916 },
+      { name: "Kirill Marchenko", position: "RW", id: 8483515 },
+      { name: "Auston Matthews", position: "C", id: 8479318 },
+      { name: "Gavin McKenna", position: "LW" },
+      { name: "William Nylander", position: "RW", id: 8477939 },
+      { name: "Nick Paul", position: "LW", id: 8477425 },
+      { name: "Aatu Räty", position: "C", id: 8482113 },
+      { name: "Jack Roslovic", position: "C", id: 8478463 },
+      { name: "Colton Sissons", position: "C", id: 8476399 },
+      { name: "John Tavares", position: "C", id: 8475166 },
+      { name: "Ryan Tverberg", position: "C", id: 8482750 },
+      { name: "Miles Wood", position: "LW", id: 8477480 },
+      { name: "Nick Blankenburg", position: "D", id: 8480801 },
+      { name: "Oliver Ekman-Larsson", position: "D", id: 8475171 },
+      { name: "Jake McCabe", position: "D", id: 8476958 },
+      { name: "Cole McWard", position: "D", id: 8484145 },
+      { name: "Dakota Mermis", position: "D", id: 8478008 },
+      { name: "Darren Raddysh", position: "D", id: 8477952 },
+      { name: "Morgan Rielly", position: "D", id: 8476853 },
+      { name: "Marshall Rifai", position: "D", id: 8482912 },
+      { name: "Troy Stecher", position: "D", id: 8477941 },
+      { name: "Chris Tanev", position: "D", id: 8475692 },
+      { name: "Artur Akhtyamov", position: "G", id: 8481021 },
+      { name: "Sergei Bobrovsky", position: "G", id: 8475683 },
+      { name: "Anthony Stolarz", position: "G", id: 8476467 }
     ];
 
+    const groupDefinitions = [
+      { title: "Forwards", positions: ["C", "LW", "RW"] },
+      { title: "Defensemen", positions: ["D"] },
+      { title: "Goaltenders", positions: ["G"] }
+    ];
     const roster = document.getElementById("roster");
     const search = document.getElementById("player-search");
     const emptyMessage = document.getElementById("empty-message");
@@ -140,31 +146,43 @@
     function renderRoster(query = "") {
       const term = query.trim().toLocaleLowerCase();
       let visiblePlayers = 0;
-      roster.innerHTML = groups.map(group => {
-        const players = group.players.filter(([name, position]) =>
-          `${name} ${position}`.toLocaleLowerCase().includes(term)
-        );
-        visiblePlayers += players.length;
+      roster.innerHTML = groupDefinitions.map(group => {
+        const matching = players.filter(player => group.positions.includes(player.position) &&
+          `${player.name} ${player.position}`.toLocaleLowerCase().includes(term));
+        visiblePlayers += matching.length;
         return `
           <section aria-label="${group.title}">
             <div class="section-heading">
               <h2>${group.title}</h2>
-              <span class="count">${players.length} players</span>
+              <span class="count">${matching.length} players</span>
             </div>
             <div class="roster-grid">
-              ${players.map(([name, position]) => `
-                <article class="player">
-                  <span class="headshot-placeholder" role="img" aria-label="${name} photo unavailable">${initials(name)}</span>
-                  <div>
-                    <div class="player-name">${name}</div>
-                    <div class="position">${position}</div>
-                  </div>
-                </article>
-              `).join("")}
+              ${matching.map(player => {
+                const photoUrl = player.id
+                  ? `https://assets.nhle.com/mugs/nhl/20262027/TOR/${player.id}.png`
+                  : "";
+                return `
+                  <article class="player">
+                    <div class="headshot-frame">
+                      <span class="headshot-placeholder" role="img" aria-label="${player.name} headshot">${initials(player.name)}</span>
+                      ${photoUrl ? `<img class="player-headshot" src="${photoUrl}" alt="${player.name} headshot" loading="lazy">` : ""}
+                    </div>
+                    <div>
+                      <div class="player-name">${player.name}</div>
+                      <div class="position">${player.position}</div>
+                    </div>
+                  </article>
+                `;
+              }).join("")}
             </div>
           </section>
         `;
       }).join("");
+
+      roster.querySelectorAll(".player-headshot").forEach(image => {
+        image.addEventListener("load", () => { image.previousElementSibling.hidden = true; }, { once: true });
+        image.addEventListener("error", () => image.remove(), { once: true });
+      });
       emptyMessage.style.display = visiblePlayers ? "none" : "block";
     }
 
