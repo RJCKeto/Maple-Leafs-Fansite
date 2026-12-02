@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#003e7e">
+  <title>Blue & White | Maple Leafs Fan Site</title>
+  <style>
+    :root {
+      --leafs-blue: #003e7e;
+      --deep-blue: #002b5c;
+      --ice: #eef5fb;
+      --text: #15263a;
+      --muted: #64748b;
+      --white: #fff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--ice);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+
+    .top-bar {
+      height: 8px;
+      background: linear-gradient(90deg, var(--leafs-blue) 0 50%, #fff 50%);
+    }
+
+    header {
+      color: var(--white);
+      background: radial-gradient(ellipse at 85% 0%, #1c5a96 0, transparent 42%),
+                  linear-gradient(135deg, var(--deep-blue), var(--leafs-blue));
+      padding: 48px 20px 44px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #c8def4;
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.4rem, 8vw, 5rem);
+      line-height: 1;
+      letter-spacing: -.055em;
+    }
+
+    .subtitle {
+      max-width: 620px;
+      margin: 18px auto 0;
+      color: #e0edf8;
+      font-size: 1.05rem;
+    }
+
+    main {
+      width: min(1120px, calc(100% - 32px));
+      margin: 34px auto 56px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 30px;
+      padding: 16px;
+      border: 1px solid #d5e2ef;
+      border-radius: 14px;
+      background: var(--white);
+      box-shadow: 0 5px 18px #163a5b0d;
+    }
+
+    .season {
+      color: var(--leafs-blue);
+      font-weight: 800;
+    }
+
+    .search {
+      width: min(100%, 300px);
+      padding: 11px 14px;
+      border: 1px solid #cbd8e5;
+      border-radius: 9px;
+      color: var(--text);
+      font: inherit;
+    }
+
+    .search:focus {
+      outline: 3px solid #8fc2f2;
+      border-color: var(--leafs-blue);
+    }
+
+    section { margin: 34px 0 42px; }
+
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid #c9d9e8;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      color: var(--deep-blue);
+      font-size: 1.55rem;
+      letter-spacing: -.025em;
+    }
+
+    .count {
+      color: var(--muted);
+      font-size: .9rem;
+      font-weight: 700;
+    }
+
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .player {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 76px;
+      padding: 14px 16px;
+      border: 1px solid #d8e4ef;
+      border-left: 5px solid var(--leafs-blue);
+      border-radius: 10px;
+      background: var(--white);
+      box-shadow: 0 3px 12px #163a5b09;
+    }
+
+    .position-badge {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      flex: 0 0 40px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--ice);
+      color: var(--leafs-blue);
+      font-size: .78rem;
+      font-weight: 900;
+    }
+
+    .player-name { font-weight: 750; }
+    .position { color: var(--muted); font-size: .88rem; }
+
+    .empty {
+      display: none;
+      padding: 24px;
+      border-radius: 10px;
+      background: var(--white);
+      color: var(--muted);
+      text-align: center;
+    }
+
+    footer {
+      padding: 24px 18px;
+      background: var(--deep-blue);
+      color: #d7e5f3;
+      font-size: .88rem;
+      text-align: center;
+    }
+
+    footer p { max-width: 780px; margin: 5px auto; }
+    footer strong { color: #fff; }
+
+    @media (max-width: 540px) {
+      header { padding: 38px 18px; }
+      .toolbar { align-items: stretch; }
+      .search { width: 100%; }
+      .roster-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar" aria-hidden="true"></div>
+
+  <header>
+    <p class="eyebrow">A fan-made Toronto hockey page</p>
+    <h1>Blue &amp; White</h1>
+    <p class="subtitle">The squad, the city, and the love of Leafs hockey.</p>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <div>
+        <div class="season">Toronto Maple Leafs · 2026–27</div>
+        <small>Roster listing · check the official team page for updates</small>
+      </div>
+      <input class="search" id="player-search" type="search"
+        placeholder="Search the squad…" aria-label="Search players">
+    </div>
+
+    <div id="roster"></div>
+    <p class="empty" id="empty-message">No players match that search.</p>
+  </main>
+
+  <footer>
+    <p><strong>Go Leafs Go!</strong></p>
+    <p>This is an independent fan-made page and is not affiliated with or
+      endorsed by the Toronto Maple Leafs, NHL, or NHLPA. Roster information
+      can change; see the official NHL roster for the latest listing.</p>
+  </footer>
+
+  <script>
+    const groups = [
+      {
+        title: "Forwards",
+        players: [
+          ["Teddy Blueger", "C"], ["Brendan Brisson", "C"],
+          ["Easton Cowan", "RW"], ["Brandon Duhaime", "LW"],
+          ["Bo Groulx", "C"], ["Dakota Joshua", "C"],
+          ["Zack MacEwen", "RW"], ["Kirill Marchenko", "RW"],
+          ["Auston Matthews", "C"], ["Gavin McKenna", "LW"],
+          ["William Nylander", "RW"], ["Nick Paul", "LW"],
+          ["Aatu Räty", "C"], ["Jack Roslovic", "C"],
+          ["Colton Sissons", "C"], ["John Tavares", "C"],
+          ["Ryan Tverberg", "C"], ["Miles Wood", "LW"]
+        ]
+      },
+      {
+        title: "Defensemen",
+        players: [
+          ["Nick Blankenburg", "D"], ["Oliver Ekman-Larsson", "D"],
+          ["Jake McCabe", "D"], ["Cole McWard", "D"],
+          ["Dakota Mermis", "D"], ["Darren Raddysh", "D"],
+          ["Morgan Rielly", "D"], ["Marshall Rifai", "D"],
+          ["Troy Stecher", "D"], ["Chris Tanev", "D"]
+        ]
+      },
+      {
+        title: "Goaltenders",
+        players: [
+          ["Artur Akhtyamov", "G"], ["Sergei Bobrovsky", "G"],
+          ["Anthony Stolarz", "G"]
+        ]
+      }
+    ];
+
+    const roster = document.getElementById("roster");
+    const search = document.getElementById("player-search");
+    const emptyMessage = document.getElementById("empty-message");
+
+    function renderRoster(query = "") {
+      const term = query.trim().toLocaleLowerCase();
+      let visiblePlayers = 0;
+
+      roster.innerHTML = groups.map(group => {
+        const players = group.players.filter(([name, position]) =>
+          `${name} ${position}`.toLocaleLowerCase().includes(term)
+        );
+        visiblePlayers += players.length;
+
+        return `
+          <section aria-label="${group.title}">
+            <div class="section-heading">
+              <h2>${group.title}</h2>
+              <span class="count">${players.length} players</span>
+            </div>
+            <div class="roster-grid">
+              ${players.map(([name, position]) => `
+                <article class="player">
+                  <span class="position-badge" aria-hidden="true">${position}</span>
+                  <div>
+                    <div class="player-name">${name}</div>
+                    <div class="position">${position}</div>
+                  </div>
+                </article>
+              `).join("")}
+            </div>
+          </section>
+        `;
+      }).join("");
+
+      emptyMessage.style.display = visiblePlayers ? "none" : "block";
+    }
+
+    search.addEventListener("input", event => renderRoster(event.target.value));
+    renderRoster();
+  </script>
+</body>
+</html>
