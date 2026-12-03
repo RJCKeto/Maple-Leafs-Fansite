@@ -55,6 +55,7 @@
     .player-headshot, .headshot-placeholder { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
     .player-headshot { object-fit: cover; }
     .headshot-placeholder { display: grid; place-items: center; color: var(--leafs-blue); font-size: 1.1rem; font-weight: 900; }
+    .headshot-placeholder[hidden] { display: none; }
     .player-name { font-weight: 750; }
     .position { color: var(--muted); font-size: .88rem; }
     .empty { display: none; padding: 24px; border-radius: 10px; background: var(--white); color: var(--muted); text-align: center; }
@@ -85,7 +86,7 @@
       </div>
       <input class="search" id="player-search" type="search" placeholder="Search the squad…" aria-label="Search players">
     </div>
-    <p class="roster-status">Roster is a saved snapshot. Headshots load as images directly from NHL assets; initials appear if a photo is unavailable.</p>
+    <p class="roster-status">Roster is a saved snapshot. Headshots load as images directly from NHL assets; initials appear only if a photo is unavailable.</p>
     <div id="roster"></div>
     <p class="empty" id="empty-message">No players match that search.</p>
   </main>
@@ -97,7 +98,7 @@
     // NHL player IDs map to NHL-hosted mugshot images. No API fetch is required,
     // so the images are not affected by the NHL API's browser CORS policy.
     const players = [
-      { name: "Teddy Blueger", position: "C", id: 8476921 },
+      { name: "Teddy Blueger", position: "C", id: 8476927 },
       { name: "Brendan Brisson", position: "C", id: 8483525 },
       { name: "Easton Cowan", position: "RW", id: 8484225 },
       { name: "Brandon Duhaime", position: "LW", id: 8480817 },
@@ -164,7 +165,7 @@
                 return `
                   <article class="player">
                     <div class="headshot-frame">
-                      <span class="headshot-placeholder" role="img" aria-label="${player.name} headshot">${initials(player.name)}</span>
+                      <span class="headshot-placeholder" role="img" aria-label="${player.name} photo unavailable">${initials(player.name)}</span>
                       ${photoUrl ? `<img class="player-headshot" src="${photoUrl}" alt="${player.name} headshot" loading="lazy">` : ""}
                     </div>
                     <div>
@@ -180,8 +181,21 @@
       }).join("");
 
       roster.querySelectorAll(".player-headshot").forEach(image => {
-        image.addEventListener("load", () => { image.previousElementSibling.hidden = true; }, { once: true });
-        image.addEventListener("error", () => image.remove(), { once: true });
+        const placeholder = image.previousElementSibling;
+        const showPhoto = () => {
+          if (image.naturalWidth > 0) placeholder.hidden = true;
+        };
+        const showFallback = () => {
+          placeholder.hidden = false;
+          image.remove();
+        };
+        image.addEventListener("load", showPhoto, { once: true });
+        image.addEventListener("error", showFallback, { once: true });
+        // Handle cached images that finished before event listeners were attached.
+        if (image.complete) {
+          if (image.naturalWidth > 0) showPhoto();
+          else showFallback();
+        }
       });
       emptyMessage.style.display = visiblePlayers ? "none" : "block";
     }
