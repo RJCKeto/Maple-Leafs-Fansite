@@ -82,11 +82,11 @@
     <div class="toolbar">
       <div>
         <div class="season">Toronto Maple Leafs · Squad</div>
-        <small>Roster snapshot with NHL-hosted player headshots</small>
+        <small>Roster snapshot with NHL-hosted and local player headshots</small>
       </div>
       <input class="search" id="player-search" type="search" placeholder="Search the squad…" aria-label="Search players">
     </div>
-    <p class="roster-status">Roster is a saved snapshot. Headshots load as images directly from NHL assets; initials appear only if a photo is unavailable.</p>
+    <p class="roster-status">Roster is a saved snapshot. Player photos load from the repository when available, with NHL headshots or initials as fallbacks.</p>
     <div id="roster"></div>
     <p class="empty" id="empty-message">No players match that search.</p>
   </main>
@@ -95,40 +95,40 @@
     <p>This is an independent fan-made page and is not affiliated with or endorsed by the Toronto Maple Leafs, NHL, or NHLPA. Player photos remain the property of their respective rights holders.</p>
   </footer>
   <script>
-    // NHL player IDs map to NHL-hosted mugshot images.
+    // Repository photos in images/ take priority over NHL-hosted mugshots.
     const players = [
-      { name: "Teddy Blueger", position: "C", id: 8476927 },
+      { name: "Teddy Blueger", position: "C", id: 8476927, photo: "images/Teddy Blueger maple.jpg" },
       { name: "Brendan Brisson", position: "C", id: 8483525 },
-      { name: "Easton Cowan", position: "RW", id: 8484225 },
-      { name: "Brandon Duhaime", position: "LW", id: 8480817 },
+      { name: "Easton Cowan", position: "RW", id: 8484225, photo: "images/Easton Cowan maple.jpg" },
+      { name: "Brandon Duhaime", position: "LW", id: 8480817, photo: "images/Brandon Duhaime maple.jpg" },
       { name: "Bo Groulx", position: "C", id: 8480843 },
-      { name: "Dakota Joshua", position: "C", id: 8479976 },
-      { name: "Zack MacEwen", position: "RW", id: 8478916 },
-      { name: "Kirill Marchenko", position: "RW", id: 8483515 },
-      { name: "Auston Matthews", position: "C", id: 8479318, photo: "https://assets.nhle.com/mugs/nhl/latest/8479318.png" },
-      { name: "Gavin McKenna", position: "LW" },
+      { name: "Dakota Joshua", position: "C", id: 8479976, photo: "images/Dakota Joshua maple.jpg" },
+      { name: "Zack MacEwen", position: "RW", id: 8478916, photo: "images/Zack MacEwen maple.jpg" },
+      { name: "Kirill Marchenko", position: "RW", id: 8483515, photo: "images/Kirill Marchenko maple.jpg" },
+      { name: "Auston Matthews", position: "C", id: 8479318, photo: "images/Auston Matthews maple.jpg" },
+      { name: "Gavin McKenna", position: "LW", photo: "images/Gavin McKenna maple.jpg" },
       { name: "Mitch Marner", position: "RW", id: 8478483, photo: "https://assets.nhle.com/mugs/nhl/latest/8478483.png" },
-      { name: "William Nylander", position: "RW", id: 8477939 },
-      { name: "Nick Paul", position: "LW", id: 8477425 },
-      { name: "Aatu Räty", position: "C", id: 8482113 },
-      { name: "Jack Roslovic", position: "C", id: 8478463 },
-      { name: "Colton Sissons", position: "C", id: 8476399 },
-      { name: "John Tavares", position: "C", id: 8475166, photo: "https://assets.nhle.com/mugs/nhl/latest/8475166.png" },
+      { name: "William Nylander", position: "RW", id: 8477939, photo: "images/William Nylander maple.jpg" },
+      { name: "Nick Paul", position: "LW", id: 8477425, photo: "images/Nick Paul maple.jpg" },
+      { name: "Aatu Räty", position: "C", id: 8482113, photo: "images/Aatu Räty maple.jpg" },
+      { name: "Jack Roslovic", position: "C", id: 8478463, photo: "images/Jack Roslovic maple.jpg" },
+      { name: "Colton Sissons", position: "C", id: 8476399, photo: "images/Colton Sissons maple.jpg" },
+      { name: "John Tavares", position: "C", id: 8475166, photo: "images/John Tavares maple.jpg" },
       { name: "Ryan Tverberg", position: "C", id: 8482750 },
-      { name: "Miles Wood", position: "LW", id: 8477480 },
-      { name: "Nick Blankenburg", position: "D", id: 8480801 },
-      { name: "Oliver Ekman-Larsson", position: "D", id: 8475171 },
-      { name: "Jake McCabe", position: "D", id: 8476958 },
+      { name: "Miles Wood", position: "LW", id: 8477480, photo: "images/Miles Wood maple.jpg" },
+      { name: "Nick Blankenburg", position: "D", id: 8480801, photo: "images/Nick Blankenburg maple.jpg" },
+      { name: "Oliver Ekman-Larsson", position: "D", id: 8475171, photo: "images/Oliver Ekman-Larsson maple.jpg" },
+      { name: "Jake McCabe", position: "D", id: 8476958, photo: "images/Jake McCabe maple.jpg" },
       { name: "Cole McWard", position: "D", id: 8484145 },
-      { name: "Dakota Mermis", position: "D", id: 8478008 },
-      { name: "Darren Raddysh", position: "D", id: 8477952 },
-      { name: "Morgan Rielly", position: "D", id: 8476853, photo: "https://assets.nhle.com/mugs/nhl/latest/8476853.png" },
-      { name: "Marshall Rifai", position: "D", id: 8482912 },
-      { name: "Troy Stecher", position: "D", id: 8477941 },
-      { name: "Chris Tanev", position: "D", id: 8475692 },
+      { name: "Dakota Mermis", position: "D", id: 8478008, photo: "images/Dakota Mermis maple.jpg" },
+      { name: "Darren Raddysh", position: "D", id: 8477952, photo: "images/Darren Raddysh maple.jpg" },
+      { name: "Morgan Rielly", position: "D", id: 8476853, photo: "images/Morgan Rielly maple.jpg" },
+      { name: "Marshall Rifai", position: "D", id: 8482912, photo: "images/Marshall Rifai maple.jpg" },
+      { name: "Troy Stecher", position: "D", id: 8477941, photo: "images/Troy Stecher maple.jpg" },
+      { name: "Chris Tanev", position: "D", id: 8475692, photo: "images/Chris Tanev maple.jpg" },
       { name: "Artur Akhtyamov", position: "G", id: 8481021 },
-      { name: "Sergei Bobrovsky", position: "G", id: 8475683 },
-      { name: "Anthony Stolarz", position: "G", id: 8476467 }
+      { name: "Sergei Bobrovsky", position: "G", id: 8475683, photo: "images/Sergei Bobrovsky maple.jpg" },
+      { name: "Anthony Stolarz", position: "G", id: 8476467, photo: "images/Anthony Stolarz maple.jpg" }
     ];
 
     const groupDefinitions = [
@@ -142,6 +142,10 @@
 
     function initials(name) {
       return name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+    }
+
+    function encodeLocalPhoto(path) {
+      return path.split("/").map(part => encodeURIComponent(part)).join("/");
     }
 
     function renderRoster(query = "") {
@@ -159,9 +163,9 @@
             </div>
             <div class="roster-grid">
               ${matching.map(player => {
-                const photoUrl = player.photo || (player.id
-                  ? `https://assets.nhle.com/mugs/nhl/20262027/TOR/${player.id}.png`
-                  : "");
+                const photoUrl = player.photo
+                  ? (/^https?:/.test(player.photo) ? player.photo : encodeLocalPhoto(player.photo))
+                  : (player.id ? `https://assets.nhle.com/mugs/nhl/20262027/TOR/${player.id}.png` : "");
                 return `
                   <article class="player">
                     <div class="headshot-frame">
@@ -186,6 +190,15 @@
           if (image.naturalWidth > 0) placeholder.hidden = true;
         };
         const showFallback = () => {
+          if (image.dataset.nhlFallback !== "true") {
+            const playerName = image.alt.replace(" headshot", "");
+            const player = players.find(candidate => candidate.name === playerName);
+            if (player && player.id) {
+              image.dataset.nhlFallback = "true";
+              image.src = `https://assets.nhle.com/mugs/nhl/20262027/TOR/${player.id}.png`;
+              return;
+            }
+          }
           placeholder.hidden = false;
           image.remove();
         };
