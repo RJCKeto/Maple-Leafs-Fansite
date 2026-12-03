@@ -82,11 +82,11 @@
     <div class="toolbar">
       <div>
         <div class="season">Toronto Maple Leafs · Squad</div>
-        <small>Roster snapshot with NHL-hosted and local player headshots</small>
+        <small>Roster snapshot with local and NHL-hosted player headshots</small>
       </div>
       <input class="search" id="player-search" type="search" placeholder="Search the squad…" aria-label="Search players">
     </div>
-    <p class="roster-status">Roster is a saved snapshot. Player photos load from the repository when available, with NHL headshots or initials as fallbacks.</p>
+    <p class="roster-status">Roster is a saved snapshot. Local photos are preferred; NHL headshots or initials appear as fallbacks.</p>
     <div id="roster"></div>
     <p class="empty" id="empty-message">No players match that search.</p>
   </main>
@@ -95,7 +95,6 @@
     <p>This is an independent fan-made page and is not affiliated with or endorsed by the Toronto Maple Leafs, NHL, or NHLPA. Player photos remain the property of their respective rights holders.</p>
   </footer>
   <script>
-    // Repository photos in images/ take priority over NHL-hosted mugshots.
     const players = [
       { name: "Teddy Blueger", position: "C", id: 8476927, photo: "images/Teddy Blueger maple.jpg" },
       { name: "Brendan Brisson", position: "C", id: 8483525 },
@@ -103,10 +102,10 @@
       { name: "Brandon Duhaime", position: "LW", id: 8480817, photo: "images/Brandon Duhaime maple.jpg" },
       { name: "Bo Groulx", position: "C", id: 8480843 },
       { name: "Dakota Joshua", position: "C", id: 8479976, photo: "images/Dakota Joshua maple.jpg" },
-      { name: "Zack MacEwen", position: "RW", id: 8478916, photo: "images/Zack MacEwen maple.jpg" },
-      { name: "Kirill Marchenko", position: "RW", id: 8483515, photo: "images/Kirill Marchenko maple.jpg" },
+      { name: "Zack MacEwen", position: "RW", id: 8478916, photo: "images/Zack MacEwen.png" },
+      { name: "Kirill Marchenko", position: "RW", id: 8483515, photo: "images/rill Marchenko.png" },
       { name: "Auston Matthews", position: "C", id: 8479318, photo: "images/Auston Matthews maple.jpg" },
-      { name: "Gavin McKenna", position: "LW", photo: "images/Gavin McKenna maple.jpg" },
+      { name: "Gavin McKenna", position: "LW", photo: "images/Gavin McKenna.jpg" },
       { name: "Mitch Marner", position: "RW", id: 8478483, photo: "https://assets.nhle.com/mugs/nhl/latest/8478483.png" },
       { name: "William Nylander", position: "RW", id: 8477939, photo: "images/William Nylander maple.jpg" },
       { name: "Nick Paul", position: "LW", id: 8477425, photo: "images/Nick Paul maple.jpg" },
@@ -115,8 +114,8 @@
       { name: "Colton Sissons", position: "C", id: 8476399, photo: "images/Colton Sissons maple.jpg" },
       { name: "John Tavares", position: "C", id: 8475166, photo: "images/John Tavares maple.jpg" },
       { name: "Ryan Tverberg", position: "C", id: 8482750 },
-      { name: "Miles Wood", position: "LW", id: 8477480, photo: "images/Miles Wood maple.jpg" },
-      { name: "Nick Blankenburg", position: "D", id: 8480801, photo: "images/Nick Blankenburg maple.jpg" },
+      { name: "Miles Wood", position: "LW", id: 8477480, photo: "images/Miles Wood.png" },
+      { name: "Nick Blankenburg", position: "D", id: 8480801, photo: "images/Nick Blankenburg.png" },
       { name: "Oliver Ekman-Larsson", position: "D", id: 8475171, photo: "images/Oliver Ekman-Larsson maple.jpg" },
       { name: "Jake McCabe", position: "D", id: 8476958, photo: "images/Jake McCabe maple.jpg" },
       { name: "Cole McWard", position: "D", id: 8484145 },
